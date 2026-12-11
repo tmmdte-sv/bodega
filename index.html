@@ -28,6 +28,11 @@ input[type=search]{width:100%;border:1px solid var(--line);background:var(--card
 table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:11px;color:var(--mut);text-align:right;padding:6px 4px;text-transform:uppercase}th:first-child,td:first-child{text-align:left}td{padding:9px 4px;border-top:1px solid var(--line);text-align:right}tr.bad td{color:var(--bad);font-weight:700}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kp div{background:var(--card2);border-radius:12px;padding:8px 10px}.kp small{color:var(--mut);font-size:10.5px;display:block}.kp b{font-size:18px}
 .st{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;color:#fff;background:var(--mut)}.st.r{background:var(--bad)}.st.a{background:var(--warn)}.st.v{background:var(--ok)}
+.cj{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:12px;overflow:hidden;animation:cjIn .35s ease}@keyframes cjIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cj-e{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(120deg,color-mix(in srgb,var(--ok) 16%,var(--card)),var(--card))}.cj-e small{color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.6px;display:block}.cj-e b{font-size:28px;color:var(--ok);letter-spacing:-.5px}
+.cj-r{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}.cj-r>div{flex:1;min-width:0}.cj-r small{color:var(--mut);display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cj-r .m{font-weight:800}.cj-r .m.neg{color:var(--bad)}.cj-r .m.pos{color:var(--ok)}.cj-r.off{opacity:.45}.cj-r.off .m{text-decoration:line-through}
+.cj-t{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--chip);color:var(--acc)}.cj-t.man{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.cj-c{display:block;width:calc(100% - 32px);margin:10px 16px 14px;border:0;border-radius:12px;padding:11px;font:700 14px system-ui;color:#fff;background:linear-gradient(120deg,#14b87b,#0e9f6e)}
 .emp{text-align:center;color:var(--mut);padding:40px 20px}.err{background:color-mix(in srgb,var(--bad) 12%,var(--card));color:var(--bad);padding:16px;border-radius:14px;margin:10px 0}
 .pill{display:inline-block;background:var(--chip);color:var(--acc);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px 3px 2px 0}.pill.z{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 #ld{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:30;text-align:center;color:var(--mut)}#ld i{display:block;width:38px;height:38px;border-radius:50%;border:4px solid var(--chip);border-top-color:var(--acc);animation:gi .8s linear infinite;margin:0 auto 12px}
@@ -66,7 +71,7 @@ nav button.ctr{position:relative;overflow:visible}nav button.ctr i{width:54px;he
  <section class="v" id="v-gal"><input type="search" id="q-gal" placeholder="Buscar en galería…"><div class="gal" id="l-gal"></div></section>
  <section class="v" id="v-res"><div id="l-res"></div></section>
  <section class="v" id="v-ale"><input type="search" id="q-ale" placeholder="Buscar…"><div id="l-ale"></div></section>
- <section class="v" id="v-ven"><div class="chips" id="c-ven"></div><div class="big"><small id="vt">Venta del día</small><b id="vm">$0.00</b><small id="vn"></small></div><div class="leg"><span style="background:var(--CF)">CF</span><span style="background:var(--SE)">SE</span><span style="background:var(--EXP)">EXP</span><span style="background:var(--NC)">NC</span><span style="background:var(--chip)">FF</span></div><div id="l-ven"></div></section>
+ <section class="v" id="v-ven"><div class="chips" id="c-ven"></div><div class="big"><small id="vt">Venta del día</small><b id="vm">$0.00</b><small id="vn"></small></div><div id="cj-ven"></div><div class="leg"><span style="background:var(--CF)">CF</span><span style="background:var(--SE)">SE</span><span style="background:var(--EXP)">EXP</span><span style="background:var(--NC)">NC</span><span style="background:var(--chip)">FF</span></div><div id="l-ven"></div></section>
  <section class="v" id="v-rsm"><div class="chips" id="c-rsm"></div><div id="l-rsm"></div></section>
 </main>
 <nav id="nav"><button data-v="inv"><i>📊</i>Inventario</button><button data-v="ale"><i>⚠️</i>Alertas<span class="bd" id="bda" hidden></span></button><button class="on ctr" data-v="home"><i>🏠</i>Inicio</button><button data-v="ven"><i>🧾</i>Ventas</button><button data-v="rsm"><i>📈</i>Resumen</button></nav>
@@ -147,8 +152,17 @@ function pintarVen(){const ds=dias();if(!VD||!ds.includes(VD))VD=D.hoy;
  $('c-ven').innerHTML=ds.map(d=>`<button class="chip ${d==VD?'on':''}" data-d="${d}">${d==D.hoy?'Hoy':new Date(d+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})}</button>`).join('');
  $('c-ven').querySelectorAll('button').forEach(b=>b.onclick=()=>{VD=b.dataset.d;pintarVen()});
  const l=D.facturas.filter(f=>f.fecha.slice(0,10)==VD),act=l.filter(f=>f.act),tot=act.reduce((a,f)=>a+f.total,0);
- $('vt').textContent='Venta del '+new Date(VD+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});$('vm').textContent=usd(tot);$('vn').textContent=act.length+' documento(s)';
+ const cj=(D.caja||{})[VD],des=new Set((cj&&cj.desact)||[]);if(cj&&cj.desact)l.forEach(f=>f.act=!des.has(String(f.uid)));
+ $('vt').textContent='Venta del '+new Date(VD+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});$('vm').textContent=usd(cj?cj.venta:tot);$('vn').textContent=(cj?cj.documentos:act.length)+' documento(s)';
+ pintarCaja(cj);
  $('l-ven').innerHTML=l.map(f=>`<div class="row f-${f.tipo||''} ${f.act?'':'off'}"><div><b>${esc(f.num)} ${f.tipo?`<span class="tg">${f.tipo}</span>`:''}</b><small>${esc(f.cli||'')}</small></div><div class="n" style="font-size:16px">${usd(f.total)}</div></div>`).join('')||'<div class="emp">Sin ventas ese día</div>'}
+function pintarCaja(cj){const b=$('cj-ven');if(!cj){b.innerHTML='';return}
+ const m=v=>(v<0?'-':'')+usd(Math.abs(v));
+ b.innerHTML=`<div class="cj"><div class="cj-e"><div><small>Efectivo en caja</small><b>${m(cj.efectivo)}</b></div><small style="text-align:right">${cj.actualizado?'Cuadre de oficina<br>'+new Date(cj.actualizado).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'Solo automático'}</small></div>`+
+  (cj.lineas||[]).map(l=>`<div class="cj-r ${l.activo?'':'off'}"><div><b>${esc(l.concepto)}</b><small>${esc(l.detalle||'')}</small></div><span class="cj-t ${l.tipo=='auto'?'':'man'}">${l.tipo=='auto'?'Auto':'Manual'}</span><span class="m ${l.monto<0?'neg':'pos'}">${m(l.monto)}</span></div>`).join('')+
+  `<button class="cj-c" id="cj-cp">📋 Copiar reporte para WhatsApp</button></div>`;
+ $('cj-cp').onclick=async()=>{const d=new Date(cj.fecha+'T12:00'),t=[`*${d.toLocaleDateString('es',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})}*`,`*${m(cj.venta)} VENTA DEL DIA*`,...(cj.lineas||[]).filter(l=>l.activo).map(l=>`${m(l.monto)} ${l.concepto.toLowerCase()}`),`*${m(cj.efectivo)} EFECTIVO*`].join('\n');
+  try{await navigator.clipboard.writeText(t);$('cj-cp').textContent='✔ Copiado'}catch(e){$('cj-cp').textContent='No se pudo copiar'}setTimeout(()=>{$('cj-cp')&&($('cj-cp').textContent='📋 Copiar reporte para WhatsApp')},2000)}}
 // ---- resumen
 function pintarRsm(){$('c-rsm').innerHTML=[['hoy','Hoy'],['7','7 días'],['30','30 días']].map(([k,t])=>`<button class="chip ${RG==k?'on':''}" data-k="${k}">${t}</button>`).join('');
  $('c-rsm').querySelectorAll('button').forEach(b=>b.onclick=()=>{RG=b.dataset.k;pintarRsm()});const r=D.resumen[RG];
